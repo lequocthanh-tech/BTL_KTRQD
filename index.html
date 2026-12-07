@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô Phỏng Thuật Toán Dijkstra - Chuyên Sâu Tối Ưu Hóa Mạng Lưới</title>
+
+  <!-- TailwindCSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="no-print bg-slate-900 text-white px-5 py-2.5 border-b border-slate-800 flex items-center justify-between shadow-md shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-sky-400 flex items-center justify-center font-bold text-lg shadow-inner">
+        D
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight flex items-center gap-2">
+          <span>THUẬT TOÁN DIJKSTRA & TỐI ƯU HÓA MẠNG LƯỚI</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-300 font-semibold border border-indigo-400/30">
+            Operations Research v2.1
+          </span>
+        </h1>
+        <p class="text-[11px] text-slate-400">
+          Mô phỏng từng bước lặp chuẩn giáo trình, gán nhãn Tạm thời / Vĩnh viễn, Vector L(k) & Lưu vết tối ưu
+        </p>
+      </div>
+    </div>
+
+    <!-- QUICK PRESET BUTTONS & ACTIONS -->
+    <div class="flex items-center gap-2">
+      <div class="flex items-center bg-slate-800 p-1 rounded-lg border border-slate-700 gap-1 text-xs">
+        <button id="btn-preset-pdf" data-preset="pdfExercise" class="preset-btn px-2.5 py-1 rounded bg-indigo-600 text-white font-medium transition-colors flex items-center gap-1.5" title="Mạng có hướng 7 nút từ file tài liệu PDF đính kèm">
+          <span>📄</span>
+          <span>Bài tập PDF (7 nút)</span>
+        </button>
+        <button id="btn-preset-slide" data-preset="slideChapter5" class="preset-btn px-2.5 py-1 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-medium transition-colors flex items-center gap-1.5" title="Mạng vô hướng 6 nút từ slide giáo trình Chương 5">
+          <span>📘</span>
+          <span>Slide Ch.5 (6 nút)</span>
+        </button>
+        <button id="btn-modal-library" data-preset="library" class="preset-btn px-2.5 py-1 rounded hover:bg-slate-700 text-amber-400 hover:text-amber-300 font-medium transition-colors flex items-center gap-1.5" title="Mô hình bài toán quy hoạch động lưu trữ sách trong thư viện">
+          <span>📚</span>
+          <span>Lưu trữ sách</span>
+        </button>
+        <button id="btn-preset-random" data-preset="random" class="preset-btn px-2.5 py-1 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-medium transition-colors flex items-center gap-1" title="Sinh đồ thị ngẫu nhiên tùy ý số đỉnh, không giới hạn">
+          <span>🎲</span>
+          <span>Ngẫu nhiên tùy ý</span>
+        </button>
+      </div>
+
+      <div class="h-5 w-px bg-slate-700 mx-1"></div>
+
+      <button id="btn-open-code-modal" class="px-2.5 py-1.5 text-xs bg-indigo-600/90 hover:bg-indigo-500 text-white rounded border border-indigo-400/50 flex items-center gap-1.5 font-semibold shadow-sm" title="Mở mã nguồn xử lý thuật toán ở chế độ trình chiếu cho giảng viên">
+        <span>💻</span>
+        <span>Xem Code</span>
+      </button>
+      <button id="btn-export-csv" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 flex items-center gap-1 font-medium" title="Xuất toàn bộ bảng gán nhãn ra file Excel / CSV">
+        <span>📥</span>
+        <span>Xuất CSV</span>
+      </button>
+      <button id="btn-print-report" class="px-2.5 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 flex items-center gap-1 font-medium" title="In báo cáo chi tiết hoặc xuất ra PDF">
+        <span>🖨️</span>
+        <span>In Báo Cáo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR: CONTROL & MULTI-MODAL INPUT (Width: 320px) -->
+    <aside class="no-print w-80 bg-white border-r border-slate-200 flex flex-col shrink-0 z-10 shadow-sm">
+
+      <!-- Graph Global Settings -->
+      <div class="p-3.5 border-b border-slate-100 bg-slate-50/50 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Cấu hình Đồ thị</span>
+          <label class="flex items-center cursor-pointer select-none">
+            <span class="text-xs text-slate-600 mr-2 font-medium" id="directed-label">Mạng có hướng</span>
+            <div class="relative">
+              <input type="checkbox" id="directed-toggle" checked class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="block text-slate-500 font-semibold mb-1">Từ nút xuất phát (s):</label>
+            <select id="select-start-node" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-sky-700 focus:ring-1 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-slate-500 font-semibold mb-1">Đến nút đích (t):</label>
+            <select id="select-target-node" class="w-full bg-white border border-slate-300 rounded px-2 py-1.5 font-bold text-emerald-700 focus:ring-1 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <!-- BIG PRIMARY ACTION: FIND SHORTEST PATH BUTTON -->
+        <button id="btn-run-dijkstra" class="w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 tracking-wide cursor-pointer">
+          <span class="text-sm">🚀</span>
+          <span>TÌM ĐƯỜNG ĐI (DIJKSTRA)</span>
+        </button>
+
+        <div class="flex items-center justify-between pt-0.5">
+          <div class="flex items-center gap-1.5">
+            <input type="checkbox" id="check-stop-target" checked class="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+            <label for="check-stop-target" class="text-[11px] text-slate-600 font-medium cursor-pointer">
+              Dừng khi chốt <span class="font-bold text-emerald-700">t</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="checkbox" id="check-auto-run" class="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+            <label for="check-auto-run" class="text-[11px] text-slate-500 font-medium cursor-pointer" title="Tự động tính toán lại ngay khi thêm/sửa đỉnh/cạnh">
+              Tự giải khi vẽ
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Interactive Tool Modes -->
+      <div class="px-3.5 py-2 border-b border-slate-200 bg-white">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Công cụ vẽ Canvas</span>
+          <button id="btn-clear-canvas" class="text-[11px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-0.5 rounded border border-rose-200 font-semibold transition flex items-center gap-1" title="Xóa toàn bộ các đỉnh và cạnh hiện tại để vẽ mới từ đầu">
+            <span>🧹</span>
+            <span>Xóa vẽ mới</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-1 text-xs">
+          <button data-mode="select" class="canvas-tool-btn py-1.5 px-1 rounded border border-slate-200 bg-indigo-600 text-white font-medium flex flex-col items-center gap-0.5 shadow-sm" title="Chọn, Kéo thả đỉnh hoặc Kéo nền để Di chuyển góc nhìn">
+            <span>🖱️</span>
+            <span class="text-[10px]">Chọn / Kéo</span>
+          </button>
+          <button data-mode="addNode" class="canvas-tool-btn py-1.5 px-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-medium flex flex-col items-center gap-0.5" title="Thêm nút mới bằng cách click lên canvas">
+            <span>➕</span>
+            <span class="text-[10px]">Thêm Nút</span>
+          </button>
+          <button data-mode="addEdge" class="canvas-tool-btn py-1.5 px-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-medium flex flex-col items-center gap-0.5" title="Nối cung giữa 2 nút (hoặc giữ phím Shift)">
+            <span>🔗</span>
+            <span class="text-[10px]">Nối Cung</span>
+          </button>
+          <button data-mode="delete" class="canvas-tool-btn py-1.5 px-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-rose-50 hover:text-rose-600 font-medium flex flex-col items-center gap-0.5" title="Click vào nút hoặc cạnh để xóa">
+            <span>🗑️</span>
+            <span class="text-[10px]">Xóa</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1 italic">
+          Mẹo: Click đúp để thêm nút. Lăn chuột để Zoom, kéo nền để di chuyển.
+        </p>
+      </div>
+
+      <!-- Left Sidebar Mode Tabs (Inspector, Edge List, Matrix) -->
+      <div class="flex border-b border-slate-200 text-xs font-medium bg-slate-50 shrink-0">
+        <button data-target="panel-inspector" class="sidebar-tab flex-1 py-2 px-2 border-b-2 border-indigo-600 text-indigo-600 font-bold transition-colors">
+          Phần tử
+        </button>
+        <button data-target="panel-edgelist" class="sidebar-tab flex-1 py-2 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+          DS Cạnh
+        </button>
+        <button data-target="panel-matrix" class="sidebar-tab flex-1 py-2 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+          Ma trận
+        </button>
+      </div>
+
+      <!-- Tab Content Panels -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <!-- Panel 1: Inspector -->
+        <div id="panel-inspector" class="sidebar-panel space-y-3">
+          <div id="inspector-content">
+            <p class="text-xs text-slate-400 italic">
+              Chọn một nút hoặc cạnh trên đồ thị để tinh chỉnh trọng số hoặc xóa.
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel 2: Edge List Textarea -->
+        <div id="panel-edgelist" class="sidebar-panel hidden space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">
+            Nhập danh sách cạnh <code class="text-indigo-600">u v w</code>:
+          </label>
+          <textarea id="textarea-edgelist" rows="10" class="w-full p-2 border border-slate-300 rounded font-mono text-xs text-slate-700 focus:ring-1 focus:ring-indigo-500" placeholder="1 2 5&#10;1 3 2&#10;3 2 1"></textarea>
+          <button id="btn-apply-edgelist" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1.5 rounded text-xs transition-colors shadow-sm">
+            Áp dụng danh sách cạnh
+          </button>
+        </div>
+
+        <!-- Panel 3: Adjacency Matrix -->
+        <div id="panel-matrix" class="sidebar-panel hidden space-y-2">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600">Bảng Ma trận Khoảng cách:</label>
+            <span class="text-[10px] text-slate-400">Trống = ∞ (&gt; 0)</span>
+          </div>
+          <div id="matrix-editor-container"></div>
+          <button id="btn-apply-matrix" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-1.5 rounded text-xs transition-colors shadow-sm mt-2">
+            Cập nhật đồ thị từ Ma trận
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER & RIGHT: GRAPH VIEWPORT & ACADEMIC RESULTS SPLIT -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+
+      <!-- TOP HALF: INTERACTIVE SVG GRAPH CANVAS -->
+      <section class="h-3/5 relative flex flex-col border-b border-slate-200 bg-white">
+
+        <!-- Legend Overlay in Canvas -->
+        <div class="absolute top-2 left-3 z-10 flex items-center gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/80 px-3 py-1.5 rounded-lg shadow-xs text-[11px] pointer-events-none">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border border-slate-400 bg-slate-50 inline-block"></span>
+            <span class="text-slate-600">Chưa xét (∞)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border-2 border-blue-600 bg-white inline-block"></span>
+            <span class="text-blue-700 font-medium">Nhãn tạm thời</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-rose-600 inline-block"></span>
+            <span class="text-rose-700 font-bold">Nhãn vĩnh viễn *</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-500 bg-yellow-50 inline-block animate-pulse"></span>
+            <span class="text-amber-700 font-medium">Đang chốt</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block"></span>
+            <span class="text-emerald-700 font-bold">Đường tối ưu</span>
+          </div>
+        </div>
+
+        <!-- Zoom & Reset Controls Overlay -->
+        <div class="no-print absolute top-2 right-3 z-10 flex items-center gap-1 bg-white/95 backdrop-blur-sm border border-slate-200 px-1.5 py-1 rounded-lg shadow-sm text-xs">
+          <button id="btn-zoom-out" type="button" class="w-6 h-6 rounded hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center" title="Thu nhỏ đồ thị">−</button>
+          <span id="zoom-level-label" class="font-mono text-[11px] text-slate-600 px-1 min-w-[40px] text-center">100%</span>
+          <button id="btn-zoom-in" type="button" class="w-6 h-6 rounded hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center" title="Phóng to đồ thị">+</button>
+          <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+          <button id="btn-zoom-reset" type="button" class="px-1.5 h-6 rounded hover:bg-slate-100 text-slate-600 text-[11px] font-semibold flex items-center justify-center" title="Đưa góc nhìn về mặc định">⟲</button>
+        </div>
+
+        <!-- Interactive SVG Viewport Container -->
+        <div id="graph-canvas-container" class="flex-1 w-full h-full relative overflow-hidden bg-slate-50/50"></div>
+
+        <!-- SIMULATION PLAYER CONTROL BAR (Pinned at bottom of canvas) -->
+        <div class="no-print h-12 bg-white border-t border-slate-200 px-4 flex items-center justify-between shrink-0 shadow-inner z-10">
+
+          <!-- Step Counter and Status Title -->
+          <div class="flex items-center gap-3">
+            <span id="current-step-label" class="px-2.5 py-1 rounded bg-indigo-50 border border-indigo-200 font-mono text-xs font-bold text-indigo-700">
+              Bước 0 / 0
+            </span>
+            <span id="step-summary-text" class="text-xs font-semibold text-slate-700">
+              Khởi tạo thuật toán
+            </span>
+          </div>
+
+          <!-- Player Controls (First, Prev, Play/Pause, Next, Last) -->
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+            <button id="btn-step-first" class="px-2.5 py-1 text-xs hover:bg-white rounded text-slate-700 transition font-medium" title="Về bước đầu tiên">
+              |◀◀
+            </button>
+            <button id="btn-step-prev" class="px-2.5 py-1 text-xs hover:bg-white rounded text-slate-700 transition font-medium" title="Lùi lại 1 bước">
+              ◀ Lùi
+            </button>
+            <button id="btn-step-play" class="px-3 py-1 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded font-bold transition flex items-center gap-1 shadow-sm" title="Chạy tự động / Tạm dừng">
+              <span>▶</span>
+              <span>Tự động</span>
+            </button>
+            <button id="btn-step-next" class="px-2.5 py-1 text-xs hover:bg-white rounded text-slate-700 transition font-medium" title="Tiến tới 1 bước">
+              Tiếp ▶
+            </button>
+            <button id="btn-step-last" class="px-2.5 py-1 text-xs hover:bg-white rounded text-slate-700 transition font-medium" title="Đến bước kết thúc">
+              ▶▶|
+            </button>
+          </div>
+
+          <!-- Speed Slider -->
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Tốc độ:</span>
+            <input type="range" id="speed-slider" min="300" max="2500" step="100" value="1200" class="w-20 accent-indigo-600">
+            <span id="speed-label" class="font-mono text-slate-600 w-8 text-right font-medium">1.2s</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM HALF: ACADEMIC RESULTS SYSTEM & STEP EXPLANATIONS -->
+      <section class="h-2/5 flex flex-col bg-white overflow-hidden">
+
+        <!-- Optimal Path Result Banner -->
+        <div id="optimal-path-banner" class="px-4 py-2 border-b border-slate-100 bg-slate-50 shrink-0"></div>
+
+        <!-- Academic Result Tabs Navigation -->
+        <div class="no-print flex border-b border-slate-200 text-xs font-semibold bg-slate-50 px-4 shrink-0 overflow-x-auto">
+          <button data-target="panel-tab-table" class="result-tab py-2 px-3 border-b-2 border-blue-600 text-blue-600 font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <span>📊</span>
+            <span>Bảng Gán Nhãn Tổng Hợp (File PDF)</span>
+          </button>
+          <button data-target="panel-tab-vector" class="result-tab py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <span>📐</span>
+            <span>Vector Nhãn L(k) (Slide Giáo trình)</span>
+          </button>
+          <button data-target="panel-tab-math" class="result-tab py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <span>📝</span>
+            <span>Diễn giải Chi tiết Từng Bước</span>
+          </button>
+          <button data-target="panel-tab-backtrack" class="result-tab py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <span>🔍</span>
+            <span>Sơ đồ Truy vết (Backtracking)</span>
+          </button>
+          <button data-target="panel-tab-code" class="result-tab py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <span>💻</span>
+            <span>Code Xử Lý (Live)</span>
+          </button>
+        </div>
+
+        <!-- Tab Panels Content Container -->
+        <div class="flex-1 overflow-y-auto p-4">
+
+          <!-- TAB 1: Bảng Gán Nhãn Tổng Hợp -->
+          <div id="panel-tab-table" class="result-panel">
+            <div id="table-assignment-container" class="overflow-x-auto rounded border border-slate-200"></div>
+          </div>
+
+          <!-- TAB 2: Vector Nhãn L(k) -->
+          <div id="panel-tab-vector" class="result-panel hidden">
+            <div class="mb-2 p-2 bg-slate-50 rounded border border-slate-200 text-xs text-slate-600 flex items-center gap-4">
+              <span><strong>Quy ước Slide:</strong></span>
+              <span><span class="text-rose-600 italic font-bold">d*</span> : Nhãn vĩnh viễn</span>
+              <span><span class="text-blue-700 font-bold bg-blue-100 px-1 rounded">d</span><span class="text-[9px] bg-blue-200 px-1 rounded ml-0.5">[k]</span> : Nhãn tạm thời nhỏ nhất được chốt</span>
+              <span><span class="text-slate-700">d</span> : Nhãn tạm thời</span>
+            </div>
+            <div id="vector-l-container" class="space-y-2"></div>
+          </div>
+
+          <!-- TAB 3: Step-by-step Math Log -->
+          <div id="panel-tab-math" class="result-panel hidden">
+            <div id="step-math-log" class="p-3 bg-slate-50 border border-slate-200 rounded font-sans leading-relaxed"></div>
+          </div>
+
+          <!-- TAB 4: Sơ đồ Truy vết -->
+          <div id="panel-tab-backtrack" class="result-panel hidden">
+            <div id="backtracking-log-container" class="p-3 bg-slate-50 border border-slate-200 rounded"></div>
+          </div>
+
+          <!-- TAB 5: Code Xử Lý (Live Sync) -->
+          <div id="panel-tab-code" class="result-panel hidden space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2 p-2.5 bg-slate-900 text-white rounded-lg border border-slate-800 text-xs">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span id="live-code-section-badge" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">
+                  Bước 1 (Khởi tạo — Bước 0)
+                </span>
+                <span id="live-code-section-desc" class="text-slate-300 text-[11px]">
+                  Đang theo dõi hàm solve() trong js/dijkstra.js
+                </span>
+              </div>
+              <button id="btn-expand-live-code" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 font-semibold transition-colors flex items-center gap-1">
+                <span>⛶</span>
+                <span>Phóng to Trình Chiếu</span>
+              </button>
+            </div>
+            <div id="live-code-container"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: BÀI TOÁN LƯU TRỮ SÁCH TRONG THƯ VIỆN (LIBRARY BOOK STORAGE OPTIMIZER) -->
+  <div id="library-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200">
+
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-900 text-white p-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📚</span>
+          <div>
+            <h3 class="text-base font-bold">Bài Toán Lưu Trữ Sách Trong Thư Viện (Operations Research)</h3>
+            <p class="text-xs text-indigo-200">
+              Mô hình hóa bài toán đóng gói giá sách tối ưu thành bài toán Tìm đường đi ngắn nhất trên mạng có hướng (DAG)
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-modal" class="text-slate-300 hover:text-white text-xl font-bold p-1">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+
+        <!-- Problem Formulation Box -->
+        <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-lg text-indigo-950 space-y-1.5">
+          <div class="font-bold text-sm text-indigo-900">Mô hình Toán học & Công thức tính khoảng cách d_ij:</div>
+          <p class="leading-relaxed">
+            Giả sử có <strong>n</strong> loại sách cần đóng vào các ngăn giá sách (sắp xếp theo chiều cao tăng dần <code>H_1 &lt; H_2 &lt; ... &lt; H_n</code>). Nếu xếp chung các loại sách từ loại <code>i + 1</code> đến loại <code>j</code> (với <code>j &gt; i ≥ 0</code>) vào ngăn được thiết kế theo chiều cao của loại <code>j</code> (chiều cao <code>H_j</code>), thì chi phí là:
+          </p>
+          <div class="font-mono bg-white p-2 rounded border border-indigo-300 text-indigo-800 font-bold text-center text-xs">
+            d_ij = s_j + c_j · H_j · ∑_{k = i + 1}^{j} L_k &nbsp;&nbsp;(với mọi 0 ≤ i &lt; j ≤ n)
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Trong đó: <code>s_j</code> là chi phí cố định cho ngăn loại j, <code>c_j</code> là hệ số chi phí biến đổi, <code>H_j</code> là chiều cao loại j, <code>L_k</code> là độ dài loại sách k. Bài toán tối ưu tìm phương án đóng gói rẻ nhất tương đương tìm đường đi ngắn nhất từ nút <strong>0</strong> đến nút <strong>n</strong>!
+          </p>
+        </div>
+
+        <!-- Validation & Height Order Box -->
+        <div id="library-validation-box" class="hidden"></div>
+
+        <!-- Book Inputs Table -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 text-sm">Danh sách các Loại sách (1 ... n):</span>
+            <button id="btn-add-book-row" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold rounded text-xs">
+              + Thêm loại sách
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="academic-table w-full text-xs">
+              <thead>
+                <tr>
+                  <th class="w-12">Loại</th>
+                  <th>Tên mô tả</th>
+                  <th class="w-24">Chiều cao H_j (cm)</th>
+                  <th class="w-28">Tổng độ dài L_j (cm)</th>
+                  <th class="w-24">Chi phí s_j</th>
+                  <th class="w-24">Hệ số c_j</th>
+                  <th class="w-12">Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="library-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cost Matrix Live Preview -->
+        <div id="library-matrix-preview" class="p-3 bg-slate-50 border border-slate-200 rounded-lg"></div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <span class="text-xs text-slate-500 italic">
+          Bấm nút bên phải để tự động tạo mạng DAG từ nút 0 đến n và giải bằng Dijkstra
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="document.getElementById('library-modal').classList.add('hidden')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded">
+            Đóng
+          </button>
+          <button id="btn-apply-library-graph" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow transition flex items-center gap-2">
+            <span>🚀</span>
+            <span>Chuyển Thành Đồ Thị & Giải Ngay</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CẤU HÌNH ĐỒ THỊ NGẪU NHIÊN TÙY Ý KHÔNG GIỚI HẠN (RANDOM GRAPH MODAL) -->
+  <div id="random-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200">
+
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-900 text-white p-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎲</span>
+          <div>
+            <h3 class="text-sm font-bold">Sinh Đồ Thị Ngẫu Nhiên Tùy Ý</h3>
+            <p class="text-[11px] text-indigo-200">
+              Không giới hạn số điểm tối đa — Nhập bất kỳ số lượng đỉnh nào
+            </p>
+          </div>
+        </div>
+        <button id="btn-close-random-modal" class="text-slate-300 hover:text-white text-xl font-bold p-1">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5 text-xs">
+            Số lượng đỉnh (n) mong muốn:
+          </label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="input-random-node-count" min="2" value="10"
+                   class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-base font-bold text-indigo-700 focus:ring-2 focus:ring-indigo-500 font-mono">
+            <span class="text-slate-500 font-semibold">đỉnh</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1 italic">
+            Hệ thống không giới hạn số đỉnh tối đa. Bạn có thể nhập 5, 10, 20, 30, 50... tùy ý!
+          </p>
+        </div>
+
+        <!-- Quick preset chips -->
+        <div>
+          <span class="text-[11px] text-slate-500 font-semibold block mb-1">Gợi ý nhanh:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="btn-quick-node px-2.5 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 font-semibold" data-count="6">6 nút</button>
+            <button type="button" class="btn-quick-node px-2.5 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 font-semibold" data-count="10">10 nút</button>
+            <button type="button" class="btn-quick-node px-2.5 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 font-semibold" data-count="15">15 nút</button>
+            <button type="button" class="btn-quick-node px-2.5 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 font-semibold" data-count="20">20 nút</button>
+            <button type="button" class="btn-quick-node px-2.5 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 font-semibold" data-count="30">30 nút</button>
+          </div>
+        </div>
+
+        <!-- Density selection -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5 text-xs">Mật độ cung kết nối:</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="border border-slate-200 rounded-lg p-2 flex flex-col items-center cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="random-density" value="sparse" class="text-indigo-600">
+              <span class="font-bold text-slate-700 mt-1">Thưa</span>
+              <span class="text-[10px] text-slate-400">Ít cung</span>
+            </label>
+            <label class="border border-indigo-200 bg-indigo-50/50 rounded-lg p-2 flex flex-col items-center cursor-pointer">
+              <input type="radio" name="random-density" value="medium" checked class="text-indigo-600">
+              <span class="font-bold text-indigo-700 mt-1">Vừa phải</span>
+              <span class="text-[10px] text-slate-500">Chuẩn</span>
+            </label>
+            <label class="border border-slate-200 rounded-lg p-2 flex flex-col items-center cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="random-density" value="dense" class="text-indigo-600">
+              <span class="font-bold text-slate-700 mt-1">Dày đặc</span>
+              <span class="text-[10px] text-slate-400">Nhiều cung</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Directed toggle in random modal -->
+        <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-700">Loại mạng có hướng:</span>
+          <label class="flex items-center cursor-pointer select-none relative">
+            <input type="checkbox" id="random-directed-toggle" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="btn-cancel-random-modal" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg">
+          Hủy
+        </button>
+        <button id="btn-confirm-random-graph" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow transition flex items-center gap-1.5">
+          <span>🎲</span>
+          <span>Tạo Đồ Thị Ngay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3 (NATIVE DIALOG): TRÌNH CHIẾU MÃ NGUỒN THUẬT TOÁN -->
+  <dialog id="code-modal" closedby="any" aria-labelledby="code-modal-title"
+          class="code-dialog w-[min(94vw,1160px)] h-[88vh] m-auto rounded-xl bg-slate-950 text-slate-100 border border-slate-700 shadow-2xl p-0 overflow-hidden">
+
+    <!-- Dialog Header -->
+    <div class="bg-slate-900 border-b border-slate-800 px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">💻</span>
+        <div>
+          <h1 id="code-modal-title" class="text-sm font-bold text-white">
+            Mã Nguồn Xử Lý Thuật Toán (Chế độ Trình Chiếu)
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            Đồng bộ trực tiếp với tài liệu báo cáo & kịch bản thuyết trình — Nhấn Esc hoặc click ngoài để đóng
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Font size controls -->
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 gap-1 text-xs">
+          <button id="btn-code-font-dec" type="button" class="px-2 py-0.5 rounded hover:bg-slate-700 font-bold text-slate-200" title="Giảm cỡ chữ">A-</button>
+          <span id="code-font-label" class="font-mono text-[11px] text-slate-300 px-1">15px</span>
+          <button id="btn-code-font-inc" type="button" class="px-2 py-0.5 rounded hover:bg-slate-700 font-bold text-slate-200" title="Tăng cỡ chữ khi chiếu">A+</button>
+        </div>
+
+        <button id="btn-copy-code" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Copy Code</span>
+        </button>
+
+        <button id="btn-close-code-modal" type="button" autofocus class="px-2.5 py-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white text-lg font-bold" aria-label="Đóng cửa sổ mã nguồn">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- File Tabs & Section Jump Bar -->
+    <div class="bg-slate-900/90 border-b border-slate-800 px-5 py-2.5 flex flex-col gap-2 shrink-0">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-1.5 text-xs">
+          <button type="button" data-file="dijkstra" class="code-file-tab px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold transition-colors">
+            js/dijkstra.js (Lõi Dijkstra)
+          </button>
+          <button type="button" data-file="library" class="code-file-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-semibold transition-colors">
+            js/library-module.js (Lưu trữ sách)
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-400">
+          Nhấn vào các nút bên dưới để nhảy nhanh tới từng bước thuật toán:
+        </span>
+      </div>
+
+      <div id="code-jump-buttons" class="flex items-center flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Scrollable Code Container -->
+    <div id="modal-code-container" class="flex-1 overflow-y-auto p-4 bg-slate-950"></div>
+  </dialog>
+
+  <!-- APPLICATION ENTRY SCRIPT -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

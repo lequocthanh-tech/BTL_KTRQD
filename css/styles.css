@@ -1,0 +1,237 @@
+/* Academic Dashboard & Dijkstra Simulator Custom Styling */
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.active-edge-anim {
+  animation: dashFlow 1s linear infinite;
+}
+
+.optimal-path-edge {
+  filter: drop-shadow(0 0 6px rgba(22, 163, 74, 0.6));
+  stroke-dasharray: 8, 4;
+  animation: dashFlow 1.5s linear infinite;
+}
+
+/* Custom Slim Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Academic Tables */
+.academic-table th {
+  background-color: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.academic-table td, .academic-table th {
+  padding: 8px 12px;
+  border-right: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.cell-permanent {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  font-weight: 700 !important;
+}
+
+.cell-updated {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+  font-weight: 700 !important;
+}
+
+/* Vector L(k) styling per textbook slide */
+.vector-line {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.05em;
+}
+
+.vector-permanent {
+  color: #dc2626;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.vector-chosen {
+  color: #1d4ed8;
+  font-weight: 800;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #dbeafe;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.vector-step-badge {
+  font-size: 9px;
+  line-height: 1;
+  color: #1e40af;
+  background-color: #bfdbfe;
+  padding: 1px 3px;
+  border-radius: 2px;
+  margin-top: 2px;
+}
+
+/* Native <dialog> modal best practices */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+dialog[open].code-dialog {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Code Viewer & Syntax Highlighting */
+.code-block {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  border: 1px solid #1e293b;
+}
+
+.code-line {
+  display: flex;
+  align-items: flex-start;
+  padding: 1px 12px 1px 0;
+  border-left: 3px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: pre;
+}
+
+.code-line:hover {
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+.code-line-active {
+  background-color: rgba(99, 102, 241, 0.22);
+  border-left-color: #facc15;
+}
+
+.code-ln {
+  user-select: none;
+  width: 3.2rem;
+  min-width: 3.2rem;
+  padding-right: 0.9rem;
+  text-align: right;
+  color: #64748b;
+  font-size: 0.85em;
+}
+
+.code-line-active .code-ln {
+  color: #fde047;
+  font-weight: 700;
+}
+
+.code-src {
+  flex: 1;
+  min-width: 0;
+}
+
+.tok-comment {
+  color: #64748b;
+  font-style: italic;
+}
+
+.tok-string {
+  color: #86efac;
+}
+
+.tok-keyword {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.tok-number {
+  color: #fbbf24;
+}
+
+.tok-function {
+  color: #38bdf8;
+}
+
+/* Context Menu Styling */
+#graph-context-menu {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+/* Print Styles */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  header,
+  aside,
+  #library-modal,
+  #random-modal,
+  #code-modal,
+  #graph-context-menu {
+    display: none !important;
+  }
+
+  main,
+  main > section {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    border: none !important;
+  }
+
+  #graph-canvas-container {
+    height: 360px !important;
+    border: 1px solid #cbd5e1 !important;
+    margin-bottom: 12px !important;
+    page-break-inside: avoid;
+  }
+
+  .result-panel:not(.hidden) {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  #table-assignment-container {
+    overflow: visible !important;
+  }
+
+  .academic-table {
+    font-size: 9.5pt !important;
+    border: 1px solid #94a3b8 !important;
+    page-break-inside: avoid;
+  }
+}
